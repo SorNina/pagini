@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Pagini în avans — aplicație de antrenare a competențelor de lectură pentru proza literară." />
+<title>Pagini în avans — Antrenament zilnic pentru proza literară</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Library: jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  :root {
+    --purple-deep: #4A2C6D;
+    --purple: #6B3FA0;
+    --purple-soft: #9579C7;
+    --purple-mist: #E8DEF5;
+    --purple-paper: #F5EFFB;
+    --yellow: #F4C430;
+    --yellow-warm: #FFD75A;
+    --yellow-soft: #FFF4C2;
+    --cream: #FDF9F0;
+    --ink: #1F1233;
+    --ink-soft: #4A3D5C;
+    --line: rgba(74, 44, 109, 0.15);
+    --shadow-sm: 0 2px 8px rgba(74, 44, 109, 0.08);
+    --shadow-md: 0 8px 24px rgba(74, 44, 109, 0.12);
+    --shadow-lg: 0 20px 50px rgba(74, 44, 109, 0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', -apple-system, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(244, 196, 48, 0.12) 0%, transparent 40%),
+      radial-gradient(circle at 90% 100%, rgba(107, 63, 160, 0.10) 0%, transparent 40%);
+    background-attachment: fixed;
+  }
+
+  /* ============== HEADER ============== */
+  header.site-header {
+    background: linear-gradient(180deg, var(--purple-deep) 0%, var(--purple) 100%);
+    color: white;
+    padding: 0 0 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-image-wrap {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    line-height: 0;
+    background: var(--purple-deep);
+    overflow: hidden;
+  }
+
+  .hero-image {
+    width: 100%;
+    height: auto;
+    max-height: 520px;
+    object-fit: cover;
+    object-position: 50% 75%;
+    display: block;
+  }
+
+  /* Soft fade from image into the purple header band */
+  .hero-image-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 90px;
+    background: linear-gradient(to bottom, transparent 0%, rgba(74, 44, 109, 0.85) 70%, var(--purple-deep) 100%);
+    pointer-events: none;
+  }
+
+  /* Soft yellow glow at top-right, complements the trees in the image */
+  header.site-header::before {
+    content: '';
+    position: absolute;
+    bottom: -30%;
+    right: -10%;
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, var(--yellow) 0%, transparent 70%);
+    opacity: 0.18;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--purple-deep);
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  h1.site-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+
+  h1.site-title em {
+    font-style: italic;
+    color: var(--yellow-warm);
+    font-weight: 400;
+  }
+
+  .site-tagline {
+    font-size: 1.05rem;
+    opacity: 0.92;
+    max-width: 600px;
+  }
+
+  /* ============== MAIN ============== */
+  main {
+    max-width: 960px;
+    margin: -2rem auto 3rem;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .panel {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--line);
+  }
+
+  .panel.hidden { display: none; }
+
+  /* ============== GDPR ============== */
+  .gdpr-panel {
+    background: var(--purple-paper);
+    border-left: 4px solid var(--purple);
+  }
+
+  .gdpr-panel h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    color: var(--purple-deep);
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .gdpr-panel ul {
+    margin: 0.8rem 0 1.2rem 1.2rem;
+    color: var(--ink-soft);
+  }
+
+  .gdpr-panel ul li { margin-bottom: 0.4rem; }
+
+  .gdpr-actions {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+  }
+
+  /* ============== HEADINGS / SECTIONS ============== */
+  h2.section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.6rem;
+    color: var(--purple-deep);
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+
+  .section-subtitle {
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple-mist), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* ============== FORM ELEMENTS ============== */
+  label {
+    display: block;
+    font-weight: 600;
+    color: var(--purple-deep);
+    margin-bottom: 0.4rem;
+    font-size: 0.92rem;
+  }
+
+  .help-text {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    font-weight: 400;
+    margin-top: 0.2rem;
+    margin-bottom: 0.5rem;
+    font-style: italic;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.95rem;
+    background: var(--cream);
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+
+  input[type="text"]:focus,
+  input[type="number"]:focus,
+  input[type="date"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--purple);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(107, 63, 160, 0.12);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .field { margin-bottom: 1.2rem; }
+
+  @media (max-width: 600px) {
+    .field-row { grid-template-columns: 1fr; }
+  }
+
+  .word-block {
+    background: var(--purple-paper);
+    border-radius: var(--radius-sm);
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    border: 1px dashed var(--purple-soft);
+    position: relative;
+  }
+
+  .word-block-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .word-number {
+    background: var(--yellow);
+    color: var(--purple-deep);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .word-block-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--purple-deep);
+    font-size: 1.05rem;
+  }
+
+  .dex-link {
+    display: inline-block;
+    margin-top: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--purple);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--purple);
+    transition: color 0.2s;
+  }
+
+  .dex-link:hover { color: var(--purple-deep); }
+
+  .word-counter {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+    font-weight: 500;
+  }
+
+  .word-counter.valid { color: #2D7A3F; }
+  .word-counter.invalid { color: #B84545; }
+
+  /* ============== PROGRESS BARS ============== */
+  .progress-section {
+    background: linear-gradient(135deg, var(--yellow-soft) 0%, white 100%);
+    border-left: 4px solid var(--yellow);
+  }
+
+  .progress-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-edit-book {
+    background: white;
+    color: var(--purple);
+    border: 1.5px solid var(--purple-soft);
+    padding: 0.45rem 0.9rem;
+    border-radius: 100px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-edit-book:hover {
+    background: var(--purple-paper);
+    border-color: var(--purple);
+    transform: translateY(-1px);
+  }
+
+  .hidden { display: none !important; }
+
+  .progress-block { margin-bottom: 1.2rem; }
+  .progress-block:last-child { margin-bottom: 0; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+
+  .progress-label {
+    font-weight: 600;
+    color: var(--purple-deep);
+    font-size: 0.95rem;
+  }
+
+  .progress-value {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--purple);
+    font-size: 1.1rem;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 14px;
+    background: var(--purple-mist);
+    border-radius: 100px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(74, 44, 109, 0.15);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple) 0%, var(--yellow) 100%);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+    animation: shimmer 2.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ============== BUTTONS ============== */
+  button, .btn {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.8rem 1.6rem;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--purple);
+    color: white;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-primary:hover {
+    background: var(--purple-deep);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-secondary {
+    background: var(--yellow);
+    color: var(--purple-deep);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-secondary:hover {
+    background: var(--yellow-warm);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--purple);
+    border: 1.5px solid var(--purple-soft);
+  }
+
+  .btn-ghost:hover {
+    background: var(--purple-paper);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .button-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+
+  /* ============== EXPRESSIVE STRUCTURES ============== */
+  .expr-block {
+    background: var(--yellow-soft);
+    border-radius: var(--radius-sm);
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    border: 1px dashed #D4A82A;
+  }
+
+  /* ============== RECOMMENDATIONS ============== */
+  .recommendations-panel {
+    background: linear-gradient(135deg, var(--purple-paper) 0%, var(--yellow-soft) 100%);
+    border: 2px solid var(--yellow);
+  }
+
+  .recommendations-panel h2 {
+    color: var(--purple-deep);
+    margin-bottom: 1rem;
+  }
+
+  .reco-item {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 1.2rem 1.2rem 1.2rem 3.5rem;
+    margin-bottom: 0.8rem;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .reco-number {
+    position: absolute;
+    left: 1rem;
+    top: 1.1rem;
+    background: var(--purple);
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .reco-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--purple-deep);
+    font-size: 1.05rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .reco-text {
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+  }
+
+  .reco-source {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 0.4rem;
+  }
+
+  /* ============== ALERTS ============== */
+  .alert {
+    padding: 0.9rem 1.2rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .alert-info {
+    background: var(--purple-paper);
+    color: var(--purple-deep);
+    border-left: 3px solid var(--purple);
+  }
+
+  .alert-warning {
+    background: var(--yellow-soft);
+    color: #7A5800;
+    border-left: 3px solid var(--yellow);
+  }
+
+  .alert-success {
+    background: #E8F5EC;
+    color: #1F5C2E;
+    border-left: 3px solid #2D7A3F;
+  }
+
+  /* ============== FOOTER ============== */
+  footer {
+    text-align: center;
+    padding: 2rem 1.5rem 3rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  footer a {
+    color: var(--purple);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--purple);
+  }
+
+  /* ============== UTILS ============== */
+  .text-center { text-align: center; }
+  .mt-1 { margin-top: 1rem; }
+  .mt-2 { margin-top: 2rem; }
+  .session-summary {
+    background: var(--purple-deep);
+    color: white;
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+    font-size: 0.92rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .session-summary strong { color: var(--yellow); }
+
+  details.info-box {
+    background: var(--purple-paper);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 1rem;
+    margin: 1rem 0;
+    border: 1px solid var(--purple-mist);
+  }
+
+  details.info-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--purple-deep);
+    font-size: 0.92rem;
+  }
+
+  details.info-box[open] summary { margin-bottom: 0.6rem; }
+
+  details.info-box p, details.info-box ul {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+  }
+
+  details.info-box ul { margin-left: 1.2rem; }
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <figure class="hero-image-wrap">
+    <img src="pagini-picture.png" alt="Pagini în avans — un alergător pe pista cu numele aplicației inscripționat pe asfalt, simbolizând antrenamentul lecturii" class="hero-image" />
+  </figure>
+  <div class="header-inner">
+    <h1 class="site-title">Pagini în <em>avans</em></h1>
+    <p class="site-tagline">Antrenează-ți zilnic competențele de lectură pentru proza literară. Citește 8–10 pagini, descoperă cuvinte noi, savurează limba.</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ GDPR / AI ACT CONSENT ============ -->
+  <section id="gdpr-section" class="panel gdpr-panel">
+    <h2>🔐 Confidențialitate &amp; Transparență</h2>
+    <p>Bine ai venit! Înainte de a începe, vrem să fim deschiși cu tine despre cum funcționează aplicația:</p>
+    <ul>
+      <li><strong>Datele rămân la tine.</strong> Tot ce scrii este salvat <em>exclusiv</em> în memoria locală a browserului tău (localStorage). Nimic nu este trimis către servere externe.</li>
+      <li><strong>Fără urmărire.</strong> Nu folosim cookies de tracking, nu colectăm analize, nu există conturi.</li>
+      <li><strong>Conform GDPR (Regulamentul UE 2016/679).</strong> Ai control total: poți șterge datele oricând cu butonul „Șterge tot".</li>
+      <li><strong>Conform AI Act (Regulamentul UE 2024/1689).</strong> Această aplicație <em>nu folosește IA</em> pentru a-ți evalua sau a lua decizii în locul tău. Recomandările afișate sunt fixe, bazate pe surse pedagogice atestate (vezi mai jos).</li>
+      <li><strong>Fără definiții generate automat.</strong> Pentru sensul cuvintelor noi, te invităm să consulți DEX-ul sau dicționare de specialitate — sursele atestate ale limbii române.</li>
+    </ul>
+    <div class="gdpr-actions">
+      <button class="btn btn-primary" onclick="acceptGDPR()">Am înțeles și sunt de acord</button>
+      <button class="btn btn-ghost" onclick="window.location.reload()">Refuz și ies</button>
+    </div>
+  </section>
+
+  <!-- ============ BOOK SETUP / EDIT ============ -->
+  <section id="book-section" class="panel hidden">
+    <h2 class="section-title" id="book-section-title">📚 Volumul tău</h2>
+    <p class="section-subtitle" id="book-section-subtitle">Spune-ne ce citești acum, ca să putem urmări împreună progresul prin volumul întreg.</p>
+
+    <div class="field-row">
+      <div>
+        <label for="book-title">Titlul cărții</label>
+        <input type="text" id="book-title" placeholder="ex.: Moromeții" />
+      </div>
+      <div>
+        <label for="book-author">Autor</label>
+        <input type="text" id="book-author" placeholder="ex.: Marin Preda" />
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <label for="book-pages">Total pagini în volum</label>
+        <input type="number" id="book-pages" min="1" max="3000" placeholder="ex.: 480" />
+        <div class="help-text">Numărul total de pagini al cărții.</div>
+      </div>
+      <div>
+        <label for="book-current">Pagina la care ai ajuns deja</label>
+        <input type="number" id="book-current" min="0" placeholder="0" value="0" />
+        <div class="help-text">Dacă ai început deja, scrie pagina curentă. Altfel, lasă 0.</div>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" id="book-save-btn" onclick="saveBook()">Salvează și începe sesiunea ✨</button>
+      <button class="btn btn-ghost hidden" id="book-cancel-btn" onclick="cancelEditBook()">Anulează</button>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS PANEL ============ -->
+  <section id="progress-section" class="panel progress-section hidden">
+    <div class="progress-section-header">
+      <h2 class="section-title" style="margin-bottom:0;">📊 Progresul tău</h2>
+      <button class="btn-edit-book" onclick="editBook()" title="Modifică datele cărții">✏️ Modifică cartea</button>
+    </div>
+    <p class="section-subtitle" id="book-display"></p>
+
+    <div class="progress-block">
+      <div class="progress-header">
+        <span class="progress-label">Progres prin carte</span>
+        <span class="progress-value" id="volume-progress-text">0 / 0 pagini</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="volume-progress-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ READING SESSION FORM ============ -->
+  <section id="session-section" class="panel hidden">
+    <h2 class="section-title">✍️ Sesiunea de astăzi</h2>
+    <p class="section-subtitle">Completează rubricile pe măsură ce citești.</p>
+
+    <div class="field-row">
+      <div>
+        <label for="session-date">Data</label>
+        <input type="date" id="session-date" />
+      </div>
+      <div>
+        <label for="session-pages">Pagini citite astăzi</label>
+        <input type="number" id="session-pages" min="8" max="10" placeholder="între 8 și 10" />
+        <div class="help-text">Recomandat: 8–10 pagini pe zi pentru un antrenament eficient.</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <label for="session-from">De la pagina</label>
+        <input type="number" id="session-from" min="1" placeholder="ex.: 45" />
+      </div>
+      <div>
+        <label for="session-to">Până la pagina</label>
+        <input type="number" id="session-to" min="1" placeholder="ex.: 53" />
+      </div>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2 class="section-title" style="font-size:1.3rem;">🌱 3 cuvinte nou descoperite</h2>
+    <p class="section-subtitle">Pentru fiecare cuvânt nou, scrie un enunț de <strong>10–20 de cuvinte</strong> care arată că i-ai înțeles sensul.</p>
+
+    <details class="info-box">
+      <summary>💡 De unde aflu sensul exact al cuvântului?</summary>
+      <p>Această aplicație <strong>nu generează definiții automate</strong>, ca să nu riscăm să-ți oferim informații incorecte. Te încurajăm să consulți surse atestate:</p>
+      <ul>
+        <li><a href="https://dexonline.ro" target="_blank" rel="noopener">dexonline.ro</a> — agregator al dicționarelor academice (DEX, MDA, NODEX etc.)</li>
+        <li><em>Dicționarul explicativ al limbii române</em>, Academia Română, Institutul de Lingvistică „Iorgu Iordan – Al. Rosetti"</li>
+        <li><em>Dicționarul ortografic, ortoepic și morfologic al limbii române</em> (DOOM)</li>
+      </ul>
+    </details>
+
+    <div id="words-container">
+      <!-- 3 word blocks injected by JS -->
+    </div>
+
+    <div class="section-divider"></div>
+
+    <h2 class="section-title" style="font-size:1.3rem;">🎨 2 structuri expresive</h2>
+    <p class="section-subtitle">Notează 2 sintagme expresive (figuri de stil, expresii memorabile, formulări poetice) — fiecare de <strong>2–4 cuvinte</strong>.</p>
+
+    <div id="expressions-container">
+      <!-- 2 expression blocks injected by JS -->
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" id="finish-btn" onclick="finishSession()">Finalizează sesiunea 🎉</button>
+      <button class="btn btn-ghost" onclick="resetSession()">Resetează sesiunea</button>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY + RECOMMENDATIONS ============ -->
+  <section id="summary-section" class="panel recommendations-panel hidden">
+    <h2 class="section-title">🌟 Felicitări! Sesiune încheiată</h2>
+    <p class="section-subtitle">Ai parcurs încă o etapă din călătoria ta de cititor. Iată 3 recomandări validate de cercetarea în didactica lecturii pentru a-ți consolida înțelegerea:</p>
+
+    <div class="reco-item">
+      <span class="reco-number">1</span>
+      <div class="reco-title">Recitește pasajele dense și pune-ți întrebări</div>
+      <div class="reco-text">Recitirea selectivă a fragmentelor cu cuvinte sau structuri noi consolidează semnificativ înțelegerea profundă. Întreabă-te: <em>„Ce vrea autorul să spună aici? Cum se leagă cu ce am citit înainte?"</em></div>
+      <div class="reco-source">Sursă: cadrul „Reading Comprehension" — National Reading Panel (NICHD, 2000); strategiile de monitorizare a înțelegerii.</div>
+    </div>
+
+    <div class="reco-item">
+      <span class="reco-number">2</span>
+      <div class="reco-title">Folosește cuvintele noi în context propriu</div>
+      <div class="reco-text">Vocabularul se fixează prin utilizare activă. După ce notezi un cuvânt nou, încearcă să-l folosești într-un enunț din viața ta de zi cu zi, în următoarele 3 zile. Conexiunea personală îl mută din memoria pasivă în cea activă.</div>
+      <div class="reco-source">Sursă: Beck, McKeown &amp; Kucan — <em>Bringing Words to Life: Robust Vocabulary Instruction</em> (Guilford Press).</div>
+    </div>
+
+    <div class="reco-item">
+      <span class="reco-number">3</span>
+      <div class="reco-title">Discută sau notează-ți reflecțiile</div>
+      <div class="reco-text">Verbalizarea — fie în scris, fie într-o conversație — transformă lectura pasivă în înțelegere durabilă. Scrie 2–3 fraze despre ce te-a impresionat azi sau discută cu cineva despre pasajul citit.</div>
+      <div class="reco-source">Sursă: Pașca, M. D. — <em>Lectura ca proces formativ</em>; cf. și cadrul european pentru competențele-cheie de literație (Recomandarea Consiliului UE 2018/C 189/01).</div>
+    </div>
+
+    <div class="alert alert-info mt-2">
+      <strong>📌 Important:</strong> Aceste recomandări sunt fixe, nu sunt generate automat de o inteligență artificială. Pentru aprofundare, consultă bibliografia citată și volumele de specialitate.
+    </div>
+
+    <div class="session-summary" id="session-summary-text"></div>
+
+    <div class="button-row">
+      <button class="btn btn-secondary" onclick="exportPDF()">📄 Descarcă PDF (versiune completă)</button>
+      <button class="btn btn-secondary" onclick="exportPDFSimple()">🖨️ Descarcă PDF (versiune simplă)</button>
+      <button class="btn btn-ghost" onclick="newSession()">📖 Sesiune nouă</button>
+      <button class="btn btn-ghost" onclick="newBook()">🆕 Începe o carte nouă</button>
+      <button class="btn btn-ghost" onclick="deleteAllData()" style="color:#B84545;border-color:#B84545;">🗑️ Șterge tot</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Pagini în avans © 2026 — aplicație educațională, open source.<br>
+  Conform <strong>GDPR</strong> (UE 2016/679) și <strong>AI Act</strong> (UE 2024/1689). Datele rămân pe dispozitivul tău.</p>
+</footer>
+
+<script>
+/* =====================================================
+   STATE & STORAGE
+   ===================================================== */
+const STORAGE_KEY = 'paginiInAvans_v1';
+
+const state = {
+  gdprAccepted: false,
+  book: { title: '', author: '', totalPages: 0, currentPage: 0 },
+  session: {
+    date: '',
+    pages: 0,
+    from: 0,
+    to: 0,
+    words: [
+      { word: '', sentence: '' },
+      { word: '', sentence: '' },
+      { word: '', sentence: '' }
+    ],
+    expressions: [
+      { text: '' },
+      { text: '' }
+    ]
+  }
+};
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Stocare locală indisponibilă:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    Object.assign(state, data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* =====================================================
+   GDPR FLOW
+   ===================================================== */
+function acceptGDPR() {
+  state.gdprAccepted = true;
+  saveState();
+  document.getElementById('gdpr-section').classList.add('hidden');
+  if (state.book.totalPages > 0) {
+    showProgressAndSession();
+  } else {
+    document.getElementById('book-section').classList.remove('hidden');
+  }
+}
+
+/* =====================================================
+   BOOK SETUP / EDIT
+   ===================================================== */
+let isEditingBook = false;
+
+function saveBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  const totalPages = parseInt(document.getElementById('book-pages').value, 10);
+  const currentPage = parseInt(document.getElementById('book-current').value, 10) || 0;
+
+  if (!title || !author || !totalPages || totalPages < 1) {
+    alert('Te rugăm să completezi titlul, autorul și numărul total de pagini.');
+    return;
+  }
+  if (currentPage < 0) {
+    alert('Pagina curentă nu poate fi un număr negativ.');
+    return;
+  }
+  if (currentPage > totalPages) {
+    alert(`Pagina curentă (${currentPage}) nu poate fi mai mare decât totalul cărții (${totalPages}). Verifică numărul total de pagini.`);
+    return;
+  }
+
+  state.book = { title, author, totalPages, currentPage };
+  saveState();
+
+  // Reset edit mode UI
+  exitEditBookMode();
+
+  document.getElementById('book-section').classList.add('hidden');
+  showProgressAndSession();
+}
+
+function editBook() {
+  isEditingBook = true;
+
+  // Pre-fill form with current book data
+  document.getElementById('book-title').value = state.book.title;
+  document.getElementById('book-author').value = state.book.author;
+  document.getElementById('book-pages').value = state.book.totalPages;
+  document.getElementById('book-current').value = state.book.currentPage;
+
+  // Update section title and subtitle for edit mode
+  document.getElementById('book-section-title').textContent = '✏️ Modifică datele cărții';
+  document.getElementById('book-section-subtitle').textContent =
+    'Corectează informațiile cărții. Progresul tău și sesiunea curentă rămân nemodificate.';
+  document.getElementById('book-save-btn').textContent = 'Salvează modificările ✓';
+  document.getElementById('book-cancel-btn').classList.remove('hidden');
+
+  // Hide working sections, show book form
+  document.getElementById('progress-section').classList.add('hidden');
+  document.getElementById('session-section').classList.add('hidden');
+  document.getElementById('summary-section').classList.add('hidden');
+  document.getElementById('book-section').classList.remove('hidden');
+  document.getElementById('book-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelEditBook() {
+  exitEditBookMode();
+  document.getElementById('book-section').classList.add('hidden');
+  showProgressAndSession();
+}
+
+function exitEditBookMode() {
+  isEditingBook = false;
+  document.getElementById('book-section-title').textContent = '📚 Volumul tău';
+  document.getElementById('book-section-subtitle').textContent =
+    'Spune-ne ce citești acum, ca să putem urmări împreună progresul prin volumul întreg.';
+  document.getElementById('book-save-btn').textContent = 'Salvează și începe sesiunea ✨';
+  document.getElementById('book-cancel-btn').classList.add('hidden');
+}
+
+/* =====================================================
+   SHOW MAIN SECTIONS
+   ===================================================== */
+function showProgressAndSession() {
+  document.getElementById('progress-section').classList.remove('hidden');
+  document.getElementById('session-section').classList.remove('hidden');
+  document.getElementById('book-display').textContent =
+    `📖 ${state.book.title} de ${state.book.author} · ${state.book.totalPages} pagini total`;
+
+  // set today as default date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('session-date').value = today;
+  state.session.date = today;
+
+  // set "from" page = currentPage + 1
+  document.getElementById('session-from').value = state.book.currentPage + 1;
+
+  // Cap session page inputs to the book's total
+  document.getElementById('session-from').max = state.book.totalPages;
+  document.getElementById('session-to').max = state.book.totalPages;
+
+  buildWordBlocks();
+  buildExpressionBlocks();
+  attachSessionListeners();
+  updateProgress();
+}
+
+/* =====================================================
+   BUILD DYNAMIC FORM BLOCKS
+   ===================================================== */
+function buildWordBlocks() {
+  const container = document.getElementById('words-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const block = document.createElement('div');
+    block.className = 'word-block';
+    block.innerHTML = `
+      <div class="word-block-header">
+        <span class="word-number">${i + 1}</span>
+        <span class="word-block-title">Cuvântul nou nr. ${i + 1}</span>
+      </div>
+      <div class="field">
+        <label for="word-${i}">Cuvântul</label>
+        <input type="text" id="word-${i}" data-word-idx="${i}" placeholder="ex.: lumescenț" />
+        <a class="dex-link" id="dex-link-${i}" href="https://dexonline.ro" target="_blank" rel="noopener">🔍 Caută în dexonline.ro</a>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="sentence-${i}">Enunțul tău cu acest cuvânt</label>
+        <textarea id="sentence-${i}" data-sentence-idx="${i}" placeholder="Scrie un enunț de 10–20 de cuvinte care folosește cuvântul în context."></textarea>
+        <div class="word-counter" id="sentence-counter-${i}">0 cuvinte (țintă: 10–20)</div>
+      </div>
+    `;
+    container.appendChild(block);
+  }
+}
+
+function buildExpressionBlocks() {
+  const container = document.getElementById('expressions-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 2; i++) {
+    const block = document.createElement('div');
+    block.className = 'expr-block';
+    block.innerHTML = `
+      <div class="word-block-header">
+        <span class="word-number" style="background:var(--purple);color:white;">${i + 1}</span>
+        <span class="word-block-title">Structura expresivă nr. ${i + 1}</span>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="expr-${i}">Sintagma (2–4 cuvinte)</label>
+        <input type="text" id="expr-${i}" data-expr-idx="${i}" placeholder="ex.: tăcere de catifea" />
+        <div class="word-counter" id="expr-counter-${i}">0 cuvinte (țintă: 2–4)</div>
+      </div>
+    `;
+    container.appendChild(block);
+  }
+}
+
+/* =====================================================
+   FORM LISTENERS & VALIDATION
+   ===================================================== */
+function countWords(text) {
+  return text.trim().split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function attachSessionListeners() {
+  // Pages-related fields
+  ['session-pages', 'session-from', 'session-to', 'session-date'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateProgress);
+  });
+
+  // Words & sentences
+  for (let i = 0; i < 3; i++) {
+    const wInput = document.getElementById(`word-${i}`);
+    const sInput = document.getElementById(`sentence-${i}`);
+    const dexLink = document.getElementById(`dex-link-${i}`);
+
+    wInput.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      state.session.words[i].word = val;
+      if (val) {
+        dexLink.href = `https://dexonline.ro/definitie/${encodeURIComponent(val)}`;
+      } else {
+        dexLink.href = 'https://dexonline.ro';
+      }
+      updateProgress();
+    });
+
+    sInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.session.words[i].sentence = val;
+      const count = countWords(val);
+      const counter = document.getElementById(`sentence-counter-${i}`);
+      counter.textContent = `${count} cuvinte (țintă: 10–20)`;
+      counter.className = 'word-counter ' + ((count >= 10 && count <= 20) ? 'valid' : (count > 0 ? 'invalid' : ''));
+      updateProgress();
+    });
+  }
+
+  // Expressions
+  for (let i = 0; i < 2; i++) {
+    const eInput = document.getElementById(`expr-${i}`);
+    eInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      state.session.expressions[i].text = val;
+      const count = countWords(val);
+      const counter = document.getElementById(`expr-counter-${i}`);
+      counter.textContent = `${count} cuvinte (țintă: 2–4)`;
+      counter.className = 'word-counter ' + ((count >= 2 && count <= 4) ? 'valid' : (count > 0 ? 'invalid' : ''));
+      updateProgress();
+    });
+  }
+}
+
+/* =====================================================
+   PROGRESS COMPUTATION
+   ===================================================== */
+function updateProgress() {
+  // capture current "to" page from session form
+  const toPage = parseInt(document.getElementById('session-to').value, 10);
+
+  // Volume progress: how far through the book we are
+  const total = state.book.totalPages || 1;
+
+  // Use "to" page if user has typed a valid value greater than what we've recorded; otherwise use currentPage
+  let reached = state.book.currentPage;
+  if (toPage && toPage > state.book.currentPage) reached = toPage;
+
+  // Defensive caps: never below 0, never above total
+  reached = Math.max(0, Math.min(reached, total));
+
+  const volPct = Math.round((reached / total) * 100);
+
+  document.getElementById('volume-progress-fill').style.width = volPct + '%';
+  document.getElementById('volume-progress-text').textContent = `${reached} / ${total} pagini (${volPct}%)`;
+}
+
+/* =====================================================
+   FINISH SESSION
+   ===================================================== */
+function finishSession() {
+  // Validate
+  const date = document.getElementById('session-date').value;
+  const pages = parseInt(document.getElementById('session-pages').value, 10);
+  const from = parseInt(document.getElementById('session-from').value, 10);
+  const to = parseInt(document.getElementById('session-to').value, 10);
+
+  if (!date) return alert('Te rugăm să selectezi data sesiunii.');
+  if (!(pages >= 8 && pages <= 10)) return alert('Numărul de pagini citite trebuie să fie între 8 și 10.');
+  if (!from || !to || to <= from) return alert('Verifică intervalul paginilor (de la / până la).');
+  if (to > state.book.totalPages) {
+    return alert(`Pagina „până la" (${to}) nu poate depăși totalul cărții (${state.book.totalPages} pagini). Verifică totalul cărții sau intervalul citit.`);
+  }
+  if (from > state.book.totalPages) {
+    return alert(`Pagina „de la" (${from}) nu poate depăși totalul cărții (${state.book.totalPages} pagini).`);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const w = document.getElementById(`word-${i}`).value.trim();
+    const s = document.getElementById(`sentence-${i}`).value;
+    if (!w) return alert(`Te rugăm să completezi cuvântul nou nr. ${i + 1}.`);
+    const sc = countWords(s);
+    if (sc < 10 || sc > 20) return alert(`Enunțul pentru cuvântul nr. ${i + 1} trebuie să aibă între 10 și 20 de cuvinte (acum: ${sc}).`);
+  }
+
+  for (let i = 0; i < 2; i++) {
+    const e = document.getElementById(`expr-${i}`).value;
+    const ec = countWords(e);
+    if (ec < 2 || ec > 4) return alert(`Structura expresivă nr. ${i + 1} trebuie să aibă între 2 și 4 cuvinte (acum: ${ec}).`);
+  }
+
+  // Save session into state
+  state.session.date = date;
+  state.session.pages = pages;
+  state.session.from = from;
+  state.session.to = to;
+
+  // Update current page in book (capped to total as defensive measure)
+  if (to > state.book.currentPage) {
+    state.book.currentPage = Math.min(to, state.book.totalPages);
+  }
+  saveState();
+
+  // Show summary
+  const summary = document.getElementById('session-summary-text');
+  summary.innerHTML = `
+    <span><strong>📚</strong> ${state.book.title}</span>
+    <span><strong>📅</strong> ${date}</span>
+    <span><strong>📄</strong> p. ${from}–${to} (${pages} pagini)</span>
+    <span><strong>📈</strong> ${state.book.currentPage}/${state.book.totalPages} pagini total</span>
+  `;
+
+  document.getElementById('session-section').classList.add('hidden');
+  document.getElementById('summary-section').classList.remove('hidden');
+  updateProgress();
+  document.getElementById('summary-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function newSession() {
+  // Reset only the session, keep book
+  state.session = {
+    date: '',
+    pages: 0, from: 0, to: 0,
+    words: [{ word:'', sentence:'' }, { word:'', sentence:'' }, { word:'', sentence:'' }],
+    expressions: [{ text:'' }, { text:'' }]
+  };
+  saveState();
+  document.getElementById('summary-section').classList.add('hidden');
+  document.getElementById('session-section').classList.remove('hidden');
+  showProgressAndSession();
+  document.getElementById('session-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function newBook() {
+  if (!confirm('Începi o carte nouă? Datele cărții curente vor fi șterse din aplicație. Asigură-te că ai descărcat PDF-ul sesiunii înainte, dacă vrei să-l păstrezi.')) return;
+
+  // Reset book and session, keep GDPR consent
+  state.book = { title: '', author: '', totalPages: 0, currentPage: 0 };
+  state.session = {
+    date: '',
+    pages: 0, from: 0, to: 0,
+    words: [{ word:'', sentence:'' }, { word:'', sentence:'' }, { word:'', sentence:'' }],
+    expressions: [{ text:'' }, { text:'' }]
+  };
+  saveState();
+
+  // Make sure we're in "create" mode, not edit mode
+  exitEditBookMode();
+
+  // Clear book setup form fields
+  document.getElementById('book-title').value = '';
+  document.getElementById('book-author').value = '';
+  document.getElementById('book-pages').value = '';
+  document.getElementById('book-current').value = '0';
+
+  // Hide all working sections, show only the book setup
+  document.getElementById('summary-section').classList.add('hidden');
+  document.getElementById('session-section').classList.add('hidden');
+  document.getElementById('progress-section').classList.add('hidden');
+  document.getElementById('book-section').classList.remove('hidden');
+  document.getElementById('book-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetSession() {
+  if (!confirm('Sigur vrei să golești formularul de astăzi?')) return;
+  document.querySelectorAll('#session-section input, #session-section textarea').forEach(el => {
+    if (el.type !== 'date') el.value = '';
+  });
+  document.getElementById('session-from').value = state.book.currentPage + 1;
+  buildWordBlocks();
+  buildExpressionBlocks();
+  attachSessionListeners();
+  updateProgress();
+}
+
+function deleteAllData() {
+  if (!confirm('Aceasta va șterge TOATE datele tale (carte + sesiune). Continui?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* =====================================================
+   BUILD REPORT DATA (for export)
+   ===================================================== */
+function buildReportText() {
+  const s = state.session;
+  const b = state.book;
+  let txt = `PAGINI ÎN AVANS\n`;
+  txt += `========================================\n\n`;
+  txt += `Carte: ${b.title}\n`;
+  txt += `Autor: ${b.author}\n`;
+  txt += `Data sesiunii: ${s.date}\n`;
+  txt += `Pagini citite: ${s.from}–${s.to} (${s.pages} pagini)\n`;
+  txt += `Progres total: ${b.currentPage} / ${b.totalPages} pagini (${Math.round(b.currentPage/b.totalPages*100)}%)\n\n`;
+  txt += `--- 3 CUVINTE NOU DESCOPERITE ---\n\n`;
+  s.words.forEach((w, i) => {
+    txt += `${i+1}. ${w.word}\n   Enunț: ${w.sentence}\n\n`;
+  });
+  txt += `--- 2 STRUCTURI EXPRESIVE ---\n\n`;
+  s.expressions.forEach((e, i) => {
+    txt += `${i+1}. ${e.text}\n`;
+  });
+  txt += `\n--- 3 RECOMANDĂRI PENTRU ÎNȚELEGEREA EFICIENTĂ A TEXTULUI LITERAR ---\n\n`;
+  txt += `1. Recitește pasajele dense și pune-ți întrebări\n   Recitirea selectivă consolidează înțelegerea profundă.\n   Sursă: National Reading Panel (NICHD, 2000).\n\n`;
+  txt += `2. Folosește cuvintele noi în context propriu\n   Vocabularul se fixează prin utilizare activă.\n   Sursă: Beck, McKeown & Kucan – Bringing Words to Life.\n\n`;
+  txt += `3. Discută sau notează-ți reflecțiile\n   Verbalizarea transformă lectura în înțelegere durabilă.\n   Sursă: Pașca, M. D. – Lectura ca proces formativ; Recomandarea Consiliului UE 2018/C 189/01.\n`;
+  return txt;
+}
+
+/* =====================================================
+   PDF EXPORT (jsPDF)
+   ===================================================== */
+function exportPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const s = state.session;
+  const b = state.book;
+
+  const PURPLE = [74, 44, 109];
+  const YELLOW = [244, 196, 48];
+  const INK = [31, 18, 51];
+  const SOFT = [74, 61, 92];
+
+  let y = 20;
+  const left = 20;
+  const right = 190;
+  const width = right - left;
+
+  // Header band
+  doc.setFillColor(...PURPLE);
+  doc.rect(0, 0, 210, 30, 'F');
+  doc.setFillColor(...YELLOW);
+  doc.rect(0, 30, 210, 2, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.text('PAGINI IN AVANS', left, 18);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Antrenament zilnic pentru proza literara', left, 25);
+
+  y = 42;
+  doc.setTextColor(...INK);
+
+  // Book info card
+  doc.setFillColor(245, 239, 251);
+  doc.roundedRect(left, y, width, 30, 3, 3, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(...PURPLE);
+  doc.text(stripDiacritics(b.title), left + 5, y + 8);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(...SOFT);
+  doc.text('de ' + stripDiacritics(b.author), left + 5, y + 14);
+  doc.text(`Data: ${s.date}    |    Pagini: ${s.from}-${s.to} (${s.pages} pag.)`, left + 5, y + 21);
+  doc.text(`Progres volum: ${b.currentPage} / ${b.totalPages} pagini (${Math.round(b.currentPage/b.totalPages*100)}%)`, left + 5, y + 27);
+
+  y += 40;
+
+  // Section: words
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...PURPLE);
+  doc.text('3 cuvinte nou descoperite', left, y);
+  y += 7;
+
+  s.words.forEach((w, i) => {
+    if (y > 250) { doc.addPage(); y = 20; }
+    doc.setFillColor(...YELLOW);
+    doc.circle(left + 3, y - 1, 3, 'F');
+    doc.setTextColor(...PURPLE);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(String(i + 1), left + 3, y, { align: 'center', baseline: 'middle' });
+
+    doc.setTextColor(...INK);
+    doc.setFontSize(11);
+    doc.text(stripDiacritics(w.word), left + 10, y);
+
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(10);
+    doc.setTextColor(...SOFT);
+    const lines = doc.splitTextToSize('Enunt: ' + stripDiacritics(w.sentence), width - 10);
+    doc.text(lines, left + 10, y + 5);
+    y += 5 + lines.length * 5 + 3;
+  });
+
+  y += 4;
+  if (y > 240) { doc.addPage(); y = 20; }
+
+  // Section: expressions
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...PURPLE);
+  doc.text('2 structuri expresive', left, y);
+  y += 7;
+
+  s.expressions.forEach((e, i) => {
+    if (y > 270) { doc.addPage(); y = 20; }
+    doc.setFillColor(...PURPLE);
+    doc.circle(left + 3, y - 1, 3, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(String(i + 1), left + 3, y, { align: 'center', baseline: 'middle' });
+
+    doc.setTextColor(...INK);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text('"' + stripDiacritics(e.text) + '"', left + 10, y);
+    y += 8;
+  });
+
+  y += 4;
+  if (y > 220) { doc.addPage(); y = 20; }
+
+  // Recommendations
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(...PURPLE);
+  doc.text('3 recomandari pentru intelegerea eficienta', left, y);
+  y += 7;
+
+  const recos = [
+    {
+      title: 'Reciteste pasajele dense si pune-ti intrebari',
+      text: 'Recitirea selectiva a fragmentelor cu cuvinte sau structuri noi consolideaza intelegerea profunda.',
+      src: 'Sursa: National Reading Panel (NICHD, 2000).'
+    },
+    {
+      title: 'Foloseste cuvintele noi in context propriu',
+      text: 'Vocabularul se fixeaza prin utilizare activa. Foloseste cuvintele noi in viata de zi cu zi.',
+      src: 'Sursa: Beck, McKeown & Kucan - Bringing Words to Life (Guilford Press).'
+    },
+    {
+      title: 'Discuta sau noteaza-ti reflectiile',
+      text: 'Verbalizarea, fie in scris fie intr-o conversatie, transforma lectura in intelegere durabila.',
+      src: 'Sursa: Pasca, M. D. - Lectura ca proces formativ; Recomandarea Consiliului UE 2018/C 189/01.'
+    }
+  ];
+
+  recos.forEach((r, i) => {
+    if (y > 255) { doc.addPage(); y = 20; }
+    doc.setFillColor(...PURPLE);
+    doc.circle(left + 3, y - 1, 3, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text(String(i + 1), left + 3, y, { align: 'center', baseline: 'middle' });
+
+    doc.setTextColor(...INK);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(r.title, left + 10, y);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(...SOFT);
+    const lines = doc.splitTextToSize(r.text, width - 10);
+    doc.text(lines, left + 10, y + 5);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(8);
+    doc.text(r.src, left + 10, y + 5 + lines.length * 4 + 2);
+    y += 5 + lines.length * 4 + 8;
+  });
+
+  // Footer
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8);
+  doc.setTextColor(...SOFT);
+  doc.text('Conform GDPR (UE 2016/679) si AI Act (UE 2024/1689). Datele tale raman pe dispozitivul tau.', 105, 287, { align: 'center' });
+
+  doc.save(`pagini-in-avans_${s.date}.pdf`);
+}
+
+/* Helper: jsPDF default fonts don't fully support Romanian diacritics;
+   we strip them to avoid garbled output. */
+function stripDiacritics(str) {
+  if (!str) return '';
+  return str
+    .replace(/ă/g, 'a').replace(/Ă/g, 'A')
+    .replace(/â/g, 'a').replace(/Â/g, 'A')
+    .replace(/î/g, 'i').replace(/Î/g, 'I')
+    .replace(/ș/g, 's').replace(/Ș/g, 'S')
+    .replace(/ş/g, 's').replace(/Ş/g, 'S')
+    .replace(/ț/g, 't').replace(/Ț/g, 'T')
+    .replace(/ţ/g, 't').replace(/Ţ/g, 'T');
+}
+
+/* =====================================================
+   PDF EXPORT — VERSIUNE SIMPLĂ (alb-negru, print-friendly)
+   ===================================================== */
+function exportPDFSimple() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const s = state.session;
+  const b = state.book;
+
+  const left = 20;
+  const right = 190;
+  const width = right - left;
+  let y = 25;
+
+  // Title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(0, 0, 0);
+  doc.text('PAGINI IN AVANS', left, y);
+  y += 6;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('Antrenament zilnic pentru proza literara', left, y);
+  y += 4;
+
+  // Horizontal rule
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.5);
+  doc.line(left, y, right, y);
+  y += 8;
+
+  // Meta block
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Carte:', left, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text(stripDiacritics(b.title) + ' - ' + stripDiacritics(b.author), left + 22, y);
+  y += 6;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Data:', left, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text(s.date, left + 22, y);
+  y += 6;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Pagini:', left, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${s.from}-${s.to} (${s.pages} pagini citite astazi)`, left + 22, y);
+  y += 6;
+
+  doc.setFont('helvetica', 'bold');
+  doc.text('Progres:', left, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${b.currentPage} / ${b.totalPages} pagini (${Math.round(b.currentPage/b.totalPages*100)}%)`, left + 22, y);
+  y += 10;
+
+  // Section: words
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('3 CUVINTE NOU DESCOPERITE', left, y);
+  y += 2;
+  doc.setLineWidth(0.3);
+  doc.line(left, y, right, y);
+  y += 6;
+
+  s.words.forEach((w, i) => {
+    if (y > 260) { doc.addPage(); y = 25; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(`${i + 1}. ${stripDiacritics(w.word)}`, left, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const lines = doc.splitTextToSize('Enunt: ' + stripDiacritics(w.sentence), width);
+    doc.text(lines, left, y);
+    y += lines.length * 5 + 4;
+  });
+
+  y += 2;
+  if (y > 250) { doc.addPage(); y = 25; }
+
+  // Section: expressions
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('2 STRUCTURI EXPRESIVE', left, y);
+  y += 2;
+  doc.line(left, y, right, y);
+  y += 6;
+
+  s.expressions.forEach((e, i) => {
+    if (y > 270) { doc.addPage(); y = 25; }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.text(`${i + 1}. "${stripDiacritics(e.text)}"`, left, y);
+    y += 6;
+  });
+
+  y += 4;
+  if (y > 230) { doc.addPage(); y = 25; }
+
+  // Recommendations
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.text('3 RECOMANDARI PENTRU INTELEGEREA EFICIENTA', left, y);
+  y += 2;
+  doc.line(left, y, right, y);
+  y += 6;
+
+  const recos = [
+    {
+      title: '1. Reciteste pasajele dense si pune-ti intrebari',
+      text: 'Recitirea selectiva a fragmentelor cu cuvinte sau structuri noi consolideaza intelegerea profunda.',
+      src: 'Sursa: National Reading Panel (NICHD, 2000).'
+    },
+    {
+      title: '2. Foloseste cuvintele noi in context propriu',
+      text: 'Vocabularul se fixeaza prin utilizare activa. Foloseste cuvintele noi in viata de zi cu zi.',
+      src: 'Sursa: Beck, McKeown & Kucan - Bringing Words to Life (Guilford Press).'
+    },
+    {
+      title: '3. Discuta sau noteaza-ti reflectiile',
+      text: 'Verbalizarea, fie in scris fie intr-o conversatie, transforma lectura in intelegere durabila.',
+      src: 'Sursa: Pasca, M. D. - Lectura ca proces formativ; Recomandarea Consiliului UE 2018/C 189/01.'
+    }
+  ];
+
+  recos.forEach((r) => {
+    if (y > 260) { doc.addPage(); y = 25; }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(r.title, left, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    const lines = doc.splitTextToSize(r.text, width);
+    doc.text(lines, left, y);
+    y += lines.length * 4 + 2;
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9);
+    const srcLines = doc.splitTextToSize(r.src, width);
+    doc.text(srcLines, left, y);
+    y += srcLines.length * 4 + 6;
+  });
+
+  // Footer
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8);
+  doc.setTextColor(100, 100, 100);
+  doc.text('Conform GDPR (UE 2016/679) si AI Act (UE 2024/1689). Datele tale raman pe dispozitivul tau.', 105, 287, { align: 'center' });
+
+  doc.save(`pagini-in-avans_simplu_${s.date}.pdf`);
+}
+
+/* =====================================================
+   INIT
+   ===================================================== */
+(function init() {
+  const loaded = loadState();
+  if (loaded && state.gdprAccepted) {
+    document.getElementById('gdpr-section').classList.add('hidden');
+    if (state.book.totalPages > 0) {
+      showProgressAndSession();
+    } else {
+      document.getElementById('book-section').classList.remove('hidden');
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
